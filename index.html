@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteio para o Plantão</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        .pulse-ring {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #2065e8 0%, #1a4cc9 100%);
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(32, 101, 232, 0.1);
+        }
+
+        .logo-container {
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(32, 101, 232, 0.1);
+            flex-shrink: 0;
+        }
+
+        .logo-container img {
+            max-width: 90px;
+            height: auto;
+        }
+
+        .header-blue {
+            color: #2065e8;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2065e8 0%, #1a4cc9 100%);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1a4cc9 0%, #133a96 100%);
+        }
+
+        .border-blue {
+            border-color: #2065e8;
+        }
+
+        .focus-blue:focus {
+            border-color: #2065e8;
+            box-shadow: 0 0 0 3px rgba(32, 101, 232, 0.1);
+        }
+
+        .text-blue {
+            color: #2065e8;
+        }
+
+        .bg-blue-light {
+            background-color: rgba(32, 101, 232, 0.05);
+        }
+
+        .winner-card {
+            animation: slideInUp 0.5s ease-out forwards;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        textarea::placeholder {
+            color: #cbd5e0;
+        }
+
+        textarea.auto-grow {
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl">
+        <!-- Container Principal -->
+        <div class="glass-effect rounded-3xl shadow-2xl p-8">
+            <!-- Logo e Titulo -->
+            <div class="text-center mb-8">
+                <!-- Logo e Título em linha -->
+                <div class="flex items-center justify-center gap-4 mb-6">
+                    <div class="logo-container">
+                        <img src="logo.png" alt="Grupo DD Limp">
+                    </div>
+                    <div>
+                        <h1 class="text-5xl font-bold header-blue mb-2">
+                            Sorteio para o Plantão
+                        </h1>
+                    </div>
+                </div>
+                <p class="text-gray-600 text-lg">Adicione nomes e faça um sorteio justo!</p>
+            </div>
+
+            <!-- Conteúdo Principal -->
+            <div class="grid grid-cols-1 gap-8 mb-8">
+                <!-- Seção de Input - Motoristas e Operadores -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Campo Motoristas -->
+                    <div class="flex flex-col">
+                        <label for="driversInput" class="text-lg font-semibold header-blue mb-3 flex items-center gap-2">
+                            <span class="text-2xl">🚗</span> Motoristas
+                        </label>
+                        <textarea
+                            id="driversInput"
+                            placeholder="Digite um nome por linha&#10;Exemplo:&#10;João&#10;Maria&#10;Pedro"
+                            class="flex-1 p-4 border-2 border-blue focus-blue rounded-xl focus:outline-none transition resize-none text-gray-700 font-medium auto-grow"
+                            minlength="1"
+                        ></textarea>
+                    </div>
+
+                    <!-- Campo Operadores -->
+                    <div class="flex flex-col">
+                        <label for="operatorsInput" class="text-lg font-semibold header-blue mb-3 flex items-center gap-2">
+                            <span class="text-2xl">👤</span> Operadores
+                        </label>
+                        <textarea
+                            id="operatorsInput"
+                            placeholder="Digite um nome por linha&#10;Exemplo:&#10;João&#10;Maria&#10;Pedro"
+                            class="flex-1 p-4 border-2 border-blue focus-blue rounded-xl focus:outline-none transition resize-none text-gray-700 font-medium auto-grow"
+                            minlength="1"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- Seção de Configuração -->
+                <div class="flex flex-col gap-6">
+                    <!-- Quantidade de Motoristas e Operadores -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Quantidade de Motoristas -->
+                        <div>
+                            <label for="driversQuantityInput" class="text-lg font-semibold header-blue mb-3 flex items-center gap-2">
+                                <span class="text-2xl">🚗</span> Motoristas a sortear
+                            </label>
+                            <div class="flex items-center gap-4">
+                                <input
+                                    type="number"
+                                    id="driversQuantityInput"
+                                    value="1"
+                                    min="1"
+                                    class="w-24 p-3 border-2 border-blue focus-blue rounded-xl focus:outline-none transition text-center font-bold text-xl text-blue"
+                                />
+                                <span class="text-gray-600 font-medium">nome(s)</span>
+                            </div>
+                        </div>
+
+                        <!-- Quantidade de Operadores -->
+                        <div>
+                            <label for="operatorsQuantityInput" class="text-lg font-semibold header-blue mb-3 flex items-center gap-2">
+                                <span class="text-2xl">👤</span> Operadores a sortear
+                            </label>
+                            <div class="flex items-center gap-4">
+                                <input
+                                    type="number"
+                                    id="operatorsQuantityInput"
+                                    value="1"
+                                    min="1"
+                                    class="w-24 p-3 border-2 border-blue focus-blue rounded-xl focus:outline-none transition text-center font-bold text-xl text-blue"
+                                />
+                                <span class="text-gray-600 font-medium">nome(s)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="bg-blue-light border-l-4 border-blue p-4 rounded-lg">
+                        <p class="text-sm text-blue font-medium">
+                            💡 <strong>Dica:</strong> Você pode sortear quantos nomes quiser! Basta ajustar as quantidades separadamente para cada cargo.
+                        </p>
+                    </div>
+
+                    <!-- Botão Sortear -->
+                    <button
+                        id="drawButton"
+                        class="btn-primary text-white font-bold py-4 px-6 rounded-xl transition transform hover:scale-105 active:scale-95 shadow-lg text-lg w-full mt-auto flex items-center justify-center gap-2"
+                    >
+                        <span>🎲</span> Fazer Sorteio
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loader -->
+            <div id="loader" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-3xl z-50">
+                <div class="bg-white rounded-2xl p-12 text-center">
+                    <div class="flex justify-center mb-6">
+                        <div class="relative w-24 h-24">
+                            <div class="absolute inset-0 rounded-full border-4" style="border-color: rgba(32, 101, 232, 0.2)"></div>
+                            <div class="absolute inset-0 rounded-full border-4 border-transparent spinner" style="border-top-color: #2065e8; border-right-color: #2065e8;"></div>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 font-semibold text-lg">Sorteando nome(s)...</p>
+                </div>
+            </div>
+
+            <!-- Resultados -->
+            <div id="resultsContainer" class="hidden">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold header-blue mb-4 flex items-center gap-2">
+                        <span class="text-4xl">🏆</span> Resultado do Sorteio
+                    </h2>
+                    <div class="bg-gradient-to-br from-blue-50 to-white p-6 rounded-2xl border-2" style="border-color: #2065e8;">
+                        <div id="winnersList" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação -->
+                <div class="flex gap-4 flex-wrap">
+                    <button
+                        id="newDrawButton"
+                        class="flex-1 btn-primary text-white font-bold py-3 px-6 rounded-xl transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2 min-w-fit"
+                    >
+                        <span>🎲</span> Novo Sorteio
+                    </button>
+                    <button
+                        id="copyButton"
+                        class="flex-1 bg-white text-blue font-bold py-3 px-6 rounded-xl transition transform hover:scale-105 active:scale-95 border-2 border-blue flex items-center justify-center gap-2 min-w-fit"
+                    >
+                        <span>📋</span> Copiar Resultado
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const driversInput = document.getElementById('driversInput');
+        const operatorsInput = document.getElementById('operatorsInput');
+        const driversQuantityInput = document.getElementById('driversQuantityInput');
+        const operatorsQuantityInput = document.getElementById('operatorsQuantityInput');
+        const drawButton = document.getElementById('drawButton');
+        const loader = document.getElementById('loader');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const winnersList = document.getElementById('winnersList');
+        const newDrawButton = document.getElementById('newDrawButton');
+        const copyButton = document.getElementById('copyButton');
+
+        // Função para ajustar altura do textarea
+        function adjustTextareaHeight(textarea) {
+            textarea.style.height = 'auto';
+            if (textarea.scrollHeight > 400) {
+                textarea.style.height = '400px';
+            } else {
+                textarea.style.height = textarea.scrollHeight + 'px';
+            }
+        }
+
+        let winners = {
+            drivers: [],
+            operators: []
+        };
+
+        // Atualizar quantidade máxima baseado na quantidade de nomes
+        driversInput.addEventListener('input', () => {
+            adjustTextareaHeight(driversInput);
+            updateMaxQuantities();
+        });
+        operatorsInput.addEventListener('input', () => {
+            adjustTextareaHeight(operatorsInput);
+            updateMaxQuantities();
+        });
+
+        function updateMaxQuantities() {
+            const drivers = getDrivers();
+            const operators = getOperators();
+            
+            driversQuantityInput.max = Math.max(1, drivers.length);
+            operatorsQuantityInput.max = Math.max(1, operators.length);
+            
+            if (driversQuantityInput.value > drivers.length) {
+                driversQuantityInput.value = Math.max(1, drivers.length);
+            }
+            if (operatorsQuantityInput.value > operators.length) {
+                operatorsQuantityInput.value = Math.max(1, operators.length);
+            }
+        }
+
+        // Obter nomes dos textareas
+        function getDrivers() {
+            return driversInput.value
+                .split('\n')
+                .map(name => name.trim())
+                .filter(name => name.length > 0);
+        }
+
+        function getOperators() {
+            return operatorsInput.value
+                .split('\n')
+                .map(name => name.trim())
+                .filter(name => name.length > 0);
+        }
+
+        // Validar input
+        function validate() {
+            const drivers = getDrivers();
+            const operators = getOperators();
+            const driversQuantity = parseInt(driversQuantityInput.value);
+            const operatorsQuantity = parseInt(operatorsQuantityInput.value);
+
+            if (drivers.length === 0) {
+                alert('⚠️ Por favor, adicione pelo menos um Motorista!');
+                return false;
+            }
+
+            if (operators.length === 0) {
+                alert('⚠️ Por favor, adicione pelo menos um Operador!');
+                return false;
+            }
+
+            if (driversQuantity < 1) {
+                alert('⚠️ A quantidade de motoristas deve ser pelo menos 1!');
+                return false;
+            }
+
+            if (operatorsQuantity < 1) {
+                alert('⚠️ A quantidade de operadores deve ser pelo menos 1!');
+                return false;
+            }
+
+            if (driversQuantity > drivers.length) {
+                alert(`⚠️ Você só tem ${drivers.length} motorista(s). Reduz a quantidade!`);
+                return false;
+            }
+
+            if (operatorsQuantity > operators.length) {
+                alert(`⚠️ Você só tem ${operators.length} operador(es). Reduz a quantidade!`);
+                return false;
+            }
+
+            return true;
+        }
+
+        // Função de sorteio
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Fazer sorteio
+        async function performDraw() {
+            if (!validate()) return;
+
+            const drivers = getDrivers();
+            const operators = getOperators();
+            const driversQuantity = parseInt(driversQuantityInput.value);
+            const operatorsQuantity = parseInt(operatorsQuantityInput.value);
+
+            // Mostrar loader com delay
+            loader.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+            drawButton.disabled = true;
+
+            // Simular carregamento
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            // Sortear múltiplos motoristas e operadores
+            const shuffledDrivers = shuffle(drivers);
+            const shuffledOperators = shuffle(operators);
+            
+            winners.drivers = shuffledDrivers.slice(0, driversQuantity);
+            winners.operators = shuffledOperators.slice(0, operatorsQuantity);
+
+            // Esconder loader e mostrar resultados
+            loader.classList.add('hidden');
+            displayResults();
+        }
+
+        // Exibir resultados
+        function displayResults() {
+            winnersList.innerHTML = '';
+            
+            // Criar container para duas colunas
+            const resultContainer = document.createElement('div');
+            resultContainer.className = 'grid grid-cols-1 lg:grid-cols-2 gap-6';
+            
+            // Seção de Motoristas Sorteados
+            const driversSection = document.createElement('div');
+            driversSection.className = 'bg-gradient-to-br from-blue-50 to-white p-4 rounded-xl border-2 border-blue';
+            
+            const driversTitle = document.createElement('h3');
+            driversTitle.className = 'text-lg font-bold text-blue mb-4 flex items-center gap-2';
+            driversTitle.innerHTML = '<span class="text-2xl">🚗</span> Motoristas Sorteados';
+            driversSection.appendChild(driversTitle);
+            
+            const driversList = document.createElement('div');
+            driversList.className = 'space-y-2';
+            
+            winners.drivers.forEach((driver, index) => {
+                const div = document.createElement('div');
+                div.className = 'winner-card bg-white p-3 rounded-lg shadow-md border-l-4';
+                div.style.borderLeftColor = '#2065e8';
+                div.style.animationDelay = `${index * 50}ms`;
+                div.innerHTML = `
+                    <span class="text-lg font-bold text-gray-800">${index + 1}. ${driver}</span>
+                `;
+                driversList.appendChild(div);
+            });
+            
+            driversSection.appendChild(driversList);
+            resultContainer.appendChild(driversSection);
+            
+            // Seção de Operadores Sorteados
+            const operatorsSection = document.createElement('div');
+            operatorsSection.className = 'bg-gradient-to-br from-blue-50 to-white p-4 rounded-xl border-2 border-blue';
+            
+            const operatorsTitle = document.createElement('h3');
+            operatorsTitle.className = 'text-lg font-bold text-blue mb-4 flex items-center gap-2';
+            operatorsTitle.innerHTML = '<span class="text-2xl">👤</span> Operadores Sorteados';
+            operatorsSection.appendChild(operatorsTitle);
+            
+            const operatorsList = document.createElement('div');
+            operatorsList.className = 'space-y-2';
+            
+            winners.operators.forEach((operator, index) => {
+                const div = document.createElement('div');
+                div.className = 'winner-card bg-white p-3 rounded-lg shadow-md border-l-4';
+                div.style.borderLeftColor = '#2065e8';
+                div.style.animationDelay = `${index * 50}ms`;
+                div.innerHTML = `
+                    <span class="text-lg font-bold text-gray-800">${index + 1}. ${operator}</span>
+                `;
+                operatorsList.appendChild(div);
+            });
+            
+            operatorsSection.appendChild(operatorsList);
+            resultContainer.appendChild(operatorsSection);
+            
+            winnersList.appendChild(resultContainer);
+            resultsContainer.classList.remove('hidden');
+            drawButton.disabled = false;
+        }
+
+        // Novo sorteio
+        function resetDraw() {
+            resultsContainer.classList.add('hidden');
+            driversInput.focus();
+        }
+
+        // Copiar resultado
+        function copyResult() {
+            const resultText = `🚗 Motorista: ${winners.driver}\n👤 Operador: ${winners.operator}`;
+            
+            navigator.clipboard.writeText(resultText).then(() => {
+                const originalText = copyButton.innerHTML;
+                copyButton.innerHTML = '<span>✅</span> Copiado!';
+                setTimeout(() => {
+                    copyButton.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+
+        // Event listeners
+        drawButton.addEventListener('click', performDraw);
+        newDrawButton.addEventListener('click', resetDraw);
+        copyButton.addEventListener('click', copyResult);
+
+        // Enter no textarea para sortear
+        driversInput.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                performDraw();
+            }
+        });
+        
+        operatorsInput.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                performDraw();
+            }
+        });
+
+        // Focus inicial
+        driversInput.focus();
+    </script>
+</body>
+</html>
